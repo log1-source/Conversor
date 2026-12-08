@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>Conversor de números</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:32px 16px}
+main{max-width:760px;margin:5vh auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:30px;box-shadow:0 12px 35px #17255412}
+h1{font-size:26px;margin:0 0 8px;color:#172554}
+.sub{color:#64748b;margin:0 0 26px;line-height:1.5}
+label{display:block;font-weight:700;margin:18px 0 9px}
+textarea{width:100%;min-height:180px;resize:vertical;border:1px solid #cbd5e1;border-radius:10px;padding:14px;font:15px/1.6 Consolas,monospace;outline:none}
+textarea:focus{border-color:#2563eb;box-shadow:0 0 0 3px #2563eb18}
+.hint{font-size:13px;color:#64748b;margin-top:7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+button{border:0;border-radius:9px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer}
+.primary{background:#1d4ed8;color:#fff}.secondary{background:#e8edf5;color:#24324a}
+button:active{transform:translateY(1px)}
+.status{font-size:13px;color:#15803d;min-height:20px;margin-top:8px}
+footer{font-size:12px;color:#94a3b8;margin-top:22px}
+@media(max-width:520px){body{padding:14px}main{margin:3vh auto;padding:21px 17px}h1{font-size:23px}button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Conversor de números</h1>
+<p class="sub">Cole um ou vários números. O conversor remove pontos, barras, hífens, espaços e qualquer outro caractere que não seja número.</p>
+<label for="entrada">Números para converter</label>
+<textarea id="entrada" placeholder="Exemplo:
+12.345.678/0001-90
+123.456.789-00
+3526 1234 5678 9000"></textarea>
+<div class="hint">Dica: coloque cada número em uma linha para manter os resultados separados.</div>
+<div class="actions">
+<button class="primary" id="converter">Converter</button>
+<button class="secondary" id="copiar">Copiar resultado</button>
+<button class="secondary" id="limpar">Limpar</button>
+</div>
+<label for="saida">Resultado</label>
+<textarea id="saida" placeholder="Os números convertidos aparecerão aqui." readonly></textarea>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<footer>Processamento feito no próprio navegador. Nenhum dado é enviado ou armazenado.</footer>
+</main>
+<script>
+const entrada=document.getElementById('entrada');
+const saida=document.getElementById('saida');
+const status=document.getElementById('status');
+document.getElementById('converter').addEventListener('click',()=>{
+ const linhas=entrada.value.split(/\r?\n/).map(l=>l.replace(/\D/g,'')).filter(Boolean);
+ saida.value=linhas.join('\n');
+ status.textContent=linhas.length?linhas.length+' linha(s) convertida(s).':'Nenhum número encontrado.';
+});
+document.getElementById('copiar').addEventListener('click',async()=>{
+ if(!saida.value){status.textContent='Faça a conversão antes de copiar.';return;}
+ try{await navigator.clipboard.writeText(saida.value);status.textContent='Resultado copiado!';}
+ catch(e){saida.focus();saida.select();status.textContent='Selecione o resultado e copie manualmente (Ctrl+C).';}
+});
+document.getElementById('limpar').addEventListener('click',()=>{
+ entrada.value='';saida.value='';status.textContent='';entrada.focus();
+});
+</script>
+</body>
+</html>
